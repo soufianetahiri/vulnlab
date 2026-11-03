@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VULNLAB · Lab Dashboard</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #0f1115; color: #e7e9ee; }
+  header { padding: 20px 24px; border-bottom: 1px solid #272b33; }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 4px 0 0; color: #9aa3b2; font-size: 13px; }
+  main { padding: 20px 24px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { border: 1px solid #272b33; border-radius: 10px; padding: 14px 16px; background: #151821; }
+  .card h2 { font-size: 15px; margin: 0 0 6px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #222733; color: #aeb6c6; }
+  .d1 { background:#163a2b; color:#7fe0ad; } .d2 { background:#3a3416; color:#e0d07f; }
+  .d3 { background:#3a2416; color:#e0a87f; } .d4 { background:#3a1630; color:#e07fcf; }
+  .solved { background:#163a2b; color:#7fe0ad; }
+  button { font: inherit; padding: 5px 10px; border-radius: 7px; border: 1px solid #2f3540; background:#1b2030; color:#e7e9ee; cursor: pointer; }
+  button:hover { background:#232a3d; }
+  .muted { color:#9aa3b2; font-size:13px; }
+  details { margin-top: 8px; } summary { cursor: pointer; color:#9aa3b2; }
+  pre { white-space: pre-wrap; background:#0c0e13; padding:10px; border-radius:8px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VULNLAB — intentionally vulnerable training platform</h1>
+  <p>Isolated educational use only. Every <code>/lab/*</code> endpoint is vulnerable by design.</p>
+</header>
+<main id="grid"><p class="muted">Loading labs…</p></main>
+
+<script>
+const DIFF = {1:"Intermediate",2:"Advanced",3:"Expert",4:"Research"};
+async function api(path, method="GET") {
+  const r = await fetch(path, {method});
+  return r.json();
+}
+async function load() {
+  const data = await api("/api/labs");
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (const lab of data.labs) {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.innerHTML = `
+      <h2>${lab.title}</h2>
+      <div class="row">
+        <span class="tag">${lab.domain}</span>
+        <span class="tag d${lab.difficulty}">${DIFF[lab.difficulty]}</span>
+        ${lab.solved ? '<span class="tag solved">solved ✓</span>' : ''}
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button data-a="detail">Details</button>
+        <button data-a="reset">Reset</button>
+        <span class="muted">${lab.slug}</span>
+      </div>
+      <div class="detail"></div>`;
+    el.querySelector('[data-a="reset"]').onclick = async () => {
+      await api(`/api/labs/${lab.slug}/reset`, "POST"); load();
+    };
+    el.querySelector('[data-a="detail"]').onclick = async () => {
+      const d = await api(`/api/labs/${lab.slug}`);
+      const box = el.querySelector(".detail");
+      box.innerHTML = `
+        <details open>
+          <summary>Scenario &amp; objective</summary>
+          <p>${d.scenario}</p>
+          <p><b>Objective:</b> ${d.objective}</p>
+          <p><b>Start:</b> <code>${d.starting_point}</code></p>
+          <p><b>Success:</b> ${d.success_condition}</p>
+        </details>
+        <details><summary>Hints (${d.hints.length})</summary><div id="h-${d.slug}"></div></details>
+        <details><summary>Explanation &amp; remediation</summary>
+          <p>${d.explanation}</p><p><b>Fix:</b> ${d.remediation}</p>
+          <p class="muted">${(d.references||[]).join("<br>")}</p>
+        </details>`;
+      const hbox = box.querySelector(`#h-${d.slug}`);
+      d.hints.forEach(h => {
+        const b = document.createElement("button");
+        b.textContent = `Reveal hint ${h.order}`;
+        b.onclick = async () => {
+          const hint = await api(`/api/labs/${d.slug}/hint/${h.order}`);
+          const p = document.createElement("p"); p.textContent = `${hint.order}. ${hint.text}`;
+          hbox.appendChild(p); b.remove();
+        };
+        hbox.appendChild(b);
+      });
+    };
+    grid.appendChild(el);
+  }
+}
+load();
+setInterval(load, 8000);  // refresh solve state
+</script>
+</body>
+</html>

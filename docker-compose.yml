@@ -1,0 +1,108 @@
+# VULNLAB - one-project, isolated lab stack.
+#
+# SAFETY: every service here is intentionally vulnerable or supports a
+# vulnerable lab. Only the ports below are published, and only on 127.0.0.1,
+# so the stack is not reachable from your LAN/WAN. Never run this next to real
+# data, and never re-bind these ports to 0.0.0.0 without a good reason.
+#
+# Everything starts with one command:  docker compose up --build
+# (or use ./start.ps1 / ./start.sh, which also waits for health and prints URLs)
+
+name: vulnlab
+
+services:
+  # ------------------------------------------------------------------ data --
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vuln}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vuln}
+      POSTGRES_DB: ${POSTGRES_DB:-vulnlab}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vuln} -d ${POSTGRES_DB:-vulnlab}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [labnet]
+    # no ports: - the database is only reachable inside the lab network
+    restart: unless-stopped
+
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [labnet]
+    # no ports: - the cache is only reachable inside the lab network
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- backend --
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vuln}:${POSTGRES_PASSWORD:-vuln}@db:5432/${POSTGRES_DB:-vulnlab}
+      REDIS_URL: redis://cache:6379/0
+      # Hard boot gate: the backend refuses to start without this acknowledgement.
+      I_UNDERSTAND_THIS_IS_VULNERABLE: ${I_UNDERSTAND_THIS_IS_VULNERABLE:-yes}
+      ENABLE_ALL_LABS: ${ENABLE_ALL_LABS:-yes}
+      JWT_SECRET: ${JWT_SECRET:-night-owl}
+      JWT_ALG: ${JWT_ALG:-HS256}
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    networks: [labnet]
+    restart: unless-stopped
+
+  # ------------------------------------------- proxy-seam labs (raw HTTP) ----
+  # Request smuggling (:9000) and cache poisoning/deception (:9010) need raw
+  # sockets with unnormalised headers, so they are published directly rather
+  # than through Nginx.
+  desync:
+    build: ./desync
+    ports:
+      - "127.0.0.1:9000:9000"   # smuggling front-end
+      - "127.0.0.1:9010:9010"   # caching proxy
+    networks: [labnet]
+    restart: unless-stopped
+
+  # ------------------------------------- Node prototype-pollution lab --------
+  protopollution:
+    build: ./node-protopollution
+    environment:
+      PORT: "9020"
+    ports:
+      - "127.0.0.1:9020:9020"
+    networks: [labnet]
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ edge --
+  proxy:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:8080:80"   # the single entrypoint (loopback-only by design)
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [labnet]
+    restart: unless-stopped
+
+networks:
+  labnet:
+    driver: bridge
+    internal: false   # the SSRF lab's mocked metadata target does not need egress,
+                      # but keeping egress lets you extend it with real fixtures.
+
+volumes:
+  db-data:
