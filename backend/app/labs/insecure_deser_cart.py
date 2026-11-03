@@ -73,6 +73,14 @@ class InsecureDeserCartLab(Lab):
     )
 
     def build(self) -> None:
+        @self.router.get("/sample")
+        def sample_cart():
+            """Benign saved-cart blob so the UI has something to load first."""
+            blob = base64.b64encode(
+                pickle.dumps({"items": ["Nimbus Wireless Earbuds"], "qty": 1})
+            ).decode()
+            return {"data": blob, "note": "a normal, benign saved cart"}
+
         @self.router.post("/load")
         def load(payload: dict = Body(...)):
             data_b64 = payload.get("data", "")

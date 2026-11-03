@@ -104,3 +104,23 @@ def test_coupon_race():
 
     with httpx.Client(base_url=BASE, timeout=10) as c:
         assert c.get("/api/labs/logic-coupon-race/status").json()["solved"] is True
+
+
+def test_storefront_orders_are_scoped():
+    """The UI's safe order endpoint only ever returns the caller's orders."""
+    with httpx.Client(base_url=BASE, timeout=10) as c:
+        assert c.get("/api/storefront/orders").status_code == 401
+        tok = _login(c, "alice", "password1")
+        r = c.get("/api/storefront/orders", headers={"Authorization": f"Bearer {tok}"})
+        assert r.status_code == 200
+        orders = r.json()["orders"]
+        assert orders
+        assert all("alice" in (o.get("ship_to") or "") for o in orders)
+
+
+def test_storefront_ui_is_served():
+    with httpx.Client(base_url=BASE, timeout=10) as c:
+        r = c.get("/ui/")
+        assert r.status_code == 200
+        assert "NimbusMart" in r.text
+        assert c.get("/api/storefront/products").json()["products"]

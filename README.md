@@ -15,6 +15,11 @@ This is **one self-contained project**: a single `docker compose up` starts the
 database, cache, API, reverse proxy, and the two out-of-band lab services. No
 separate repos, no manual setup, no host-side dependencies beyond Docker.
 
+It ships with a **real NimbusMart storefront UI** (`/ui/`), not just a JSON API:
+product pages, sign-in, customer orders, a searchable lab catalogue, and a
+per-lab workspace with the brief, progressive hints, live solve state, and an
+interactive console (forms, raw HTTP, GraphQL, XXE uploads, header relays).
+
 ## What you get
 
 **19 labs** across injection, access control, authentication, SSRF, XSS,
@@ -46,6 +51,11 @@ independently** at runtime.
 | `web-cache-deception` | Web Cache Deception | Expert | desync rig |
 | `prototype-pollution-node` | Prototype Pollution | Expert | Node service |
 
+Each lab page in the UI includes a tailored console — sign-in forms, order
+lookups, a JWT forger, XML/GraphQL editors, a raw-socket smuggling console,
+a cache-poisoning runner, a concurrent coupon burst, and more — so you can
+practise in the browser and still reproduce everything with curl/Burp.
+
 ## Architecture
 
 ```
@@ -58,6 +68,7 @@ independently** at runtime.
                           │
               ┌───────────┴────────────┐
               │  backend (FastAPI)     │  control plane + 16 in-process labs
+              │  /ui storefront + labs │
               └───────┬──────────┬─────┘
                       │          │
           ┌───────────┴──┐   ┌───┴─────────┐
@@ -88,11 +99,11 @@ same compose stack.
 ├── nginx/nginx.conf          # edge proxy (deliberately header-naive)
 ├── backend/                  # FastAPI control plane + in-process labs
 │   ├── app/
-│   │   ├── api/              # /api catalog, hints, lifecycle, auth
+│   │   ├── api/              # /api catalog, hints, lifecycle, auth, storefront
 │   │   ├── core/             # config, db, auth, safety gate, lab manager
 │   │   ├── labs/             # one module per lab, self-registering
 │   │   └── main.py           # app entrypoint
-│   ├── static/index.html     # lab dashboard
+│   ├── static/               # NimbusMart UI (index.html, app.js, styles.css)
 │   └── tests/                # registry contract + exploit reference solutions
 ├── desync/                   # request-smuggling + cache-poisoning rig
 └── node-protopollution/      # Node prototype-pollution lab
@@ -124,16 +135,16 @@ docker compose up --build -d
 ```
 
 The stack is ready when <http://127.0.0.1:8080/healthz> returns `{"ok":true}`.
-Open the dashboard at <http://127.0.0.1:8080/ui/>.
+Open the storefront at <http://127.0.0.1:8080/> (redirects to `/ui/`).
 
 ### Entry points
 
 | what | URL |
 |------|-----|
-| Lab dashboard | <http://127.0.0.1:8080/ui/> |
-| Landing page | <http://127.0.0.1:8080/> |
-| OpenAPI / Swagger | <http://127.0.0.1:8080/docs> |
+| NimbusMart storefront / labs | <http://127.0.0.1:8080/ui/> |
 | Lab catalogue (JSON) | <http://127.0.0.1:8080/api/labs> |
+| Storefront products (JSON) | <http://127.0.0.1:8080/api/storefront/products> |
+| OpenAPI / Swagger | <http://127.0.0.1:8080/docs> |
 | Request smuggling rig | `127.0.0.1:9000` |
 | Cache poisoning / deception | `127.0.0.1:9010` |
 | Prototype pollution (Node) | `127.0.0.1:9020` |
@@ -149,7 +160,14 @@ GET  /api/labs/{slug}/status       enabled / solved
 POST /api/labs/{slug}/enable|disable|reset
 POST /api/labs/reset-all
 POST /api/auth/login               issue a JWT for labs that need an identity
+GET  /api/storefront/products      storefront catalogue (safe, public)
+GET  /api/storefront/orders        caller-scoped orders (Bearer token)
+POST /api/ui/relay                 loopback-only helper for header/raw-HTTP labs
 ```
+
+`/api/ui/relay` exists only because browsers cannot set a `Host` header or send
+malformed HTTP framing. It is restricted to the compose service names and the
+local lab ports, so it is not a general proxy.
 
 Solve detection is server-side: each lab reports `solved: true` once its
 success condition is observed, so a scoreboard needs no learner self-report.
@@ -212,6 +230,10 @@ A lab is one module in `backend/app/labs/` that subclasses `Lab`, fills in the
 `backend/app/labs/__init__.py` and it appears in the catalogue, dashboard, and
 lifecycle controls automatically. See [`ADDING_LABS.md`](ADDING_LABS.md).
 
+For a bespoke UI console, add an entry to the `consoles` map in
+`backend/static/app.js` keyed by the lab slug; labs without one still get the
+brief, hints and endpoint list.
+
 External-surface labs (raw HTTP / another runtime) follow the pattern in
 `desync_catalog.py` / `protopollution_catalog.py`: metadata in the backend, the
 vulnerable server as its own compose service, and a reference exploit under
@@ -221,6 +243,8 @@ that service's directory.
 
 - Loopback-only published ports (`127.0.0.1`); DB and Redis never leave the
   internal Docker network.
+- The UI's `/api/ui/relay` helper is restricted to the compose services and the
+  local lab ports; it cannot reach arbitrary hosts.
 - Hard boot gate (`I_UNDERSTAND_THIS_IS_VULNERABLE=yes`) plus a production-URL
   warning in `backend/app/core/safety.py`.
 - Containers run as non-root; the vulnerabilities are at the app layer.

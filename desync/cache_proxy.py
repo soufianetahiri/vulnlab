@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 
 from http_util import (
+    http_response,
     parse_head,
     read_body_content_length,
     read_full_response,
@@ -49,6 +50,14 @@ async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
     )
     path = start_line.split(" ")[1] if len(start_line.split(" ")) > 1 else "/"
     key = _cache_key(path)
+
+    # Lab-maintenance reset so learners (and the UI) can start from a cold cache.
+    if path == "/__reset":
+        _CACHE.clear()
+        writer.write(http_response("200 OK", "<h1>cache cleared</h1>"))
+        await writer.drain()
+        writer.close()
+        return
 
     if key in _CACHE:
         resp = _CACHE[key]

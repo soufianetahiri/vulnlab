@@ -11,12 +11,14 @@ from __future__ import annotations
 import os
 
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import labs  # noqa: F401 - triggers lab registration
 from .api import auth as auth_api
 from .api import management as mgmt_api
+from .api import storefront as storefront_api
+from .api import ui_helper as ui_helper_api
 from .core import safety
 from .core.db import init_schema
 from .core.manager import manager
@@ -31,6 +33,8 @@ app = FastAPI(
 
 app.include_router(mgmt_api.router)
 app.include_router(auth_api.router)
+app.include_router(storefront_api.router)
+app.include_router(ui_helper_api.router)
 
 
 @app.on_event("startup")
@@ -60,21 +64,6 @@ if os.path.isdir(_static):
     app.mount("/ui", StaticFiles(directory=_static, html=True), name="ui")
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 def index():
-    return (
-        "<h1>VULNLAB</h1>"
-        "<p>Intentionally vulnerable training platform (isolated use only).</p>"
-        "<ul>"
-        "<li><a href='/ui/'>Lab dashboard</a></li>"
-        "<li><a href='/docs'>OpenAPI / Swagger</a></li>"
-        "<li><a href='/api/labs'>Lab catalogue (JSON)</a></li>"
-        "</ul>"
-        "<h2>Separate lab services</h2>"
-        "<ul>"
-        "<li>Request smuggling &rarr; <code>http://127.0.0.1:9000</code></li>"
-        "<li>Cache poisoning / deception &rarr; <code>http://127.0.0.1:9010</code></li>"
-        "<li>Prototype pollution (Node) &rarr; <code>http://127.0.0.1:9020</code></li>"
-        "</ul>"
-        f"<p>{len(manager.slugs)} labs registered.</p>"
-    )
+    return RedirectResponse(url="/ui/", status_code=307)

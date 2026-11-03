@@ -45,11 +45,23 @@ function readBody(req) {
 
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
-  res.writeHead(code, { "Content-Type": "application/json" });
+  res.writeHead(code, {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+  });
   res.end(body);
 }
 
 const server = http.createServer(async (req, res) => {
+  // Permissive CORS so the NimbusMart training UI can drive this lab from the
+  // browser. Real prototype-pollution sinks are usually same-origin JSON APIs.
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
   const url = req.url.split("?")[0];
 
   if (req.method === "POST" && url === "/merge") {

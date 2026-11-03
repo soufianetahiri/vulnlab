@@ -4,6 +4,10 @@ A lab is a single module in `backend/app/labs/` that subclasses `Lab`, fills in
 the 10-part `LabMeta`, builds its router, and calls `register(...)`. The core
 discovers it the moment you import it from `labs/__init__.py`.
 
+To give the lab a bespoke browser console, add an entry (same slug) to the
+`consoles` map in `backend/static/app.js`; otherwise the UI still renders the
+brief, hints and raw endpoints.
+
 ## 1. Copy the skeleton
 
 ```python
