@@ -24,4 +24,17 @@ from . import (  # noqa: F401
     # --- wave 4: deserialization + prototype pollution ---
     insecure_deser_cart,
     protopollution_catalog,  # runs on the separate 'protopollution' node service
+    # --- wave 5: client-side, auth and business-logic expansion ---
+    api_version_bypass,
+    blind_sqli,
+    clickjacking_frame,
+    csrf_email_change,
+    graphql_mutation_authz,
+    jwt_weak_secret,
+    open_redirect,
+    otp_bruteforce,
+    path_traversal,
+    price_manipulation,
+    ssrf_filter_bypass,
+    weak_reset_token,
 )

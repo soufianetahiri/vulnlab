@@ -22,8 +22,9 @@ interactive console (forms, raw HTTP, GraphQL, XXE uploads, header relays).
 
 ## What you get
 
-**19 labs** across injection, access control, authentication, SSRF, XSS,
-deserialization, race conditions, HTTP request smuggling, and cache attacks.
+**31 labs** across injection, access control, authentication, SSRF, XSS,
+CSRF, clickjacking, open redirects, business logic, deserialization, race
+conditions, HTTP request smuggling, and cache attacks.
 Each lab implements the same 10-part contract (scenario, entrypoint, objective,
 starting point, implementation, success condition, progressive hints,
 explanation, remediation, references) and can be **enabled, disabled, and reset
@@ -46,6 +47,18 @@ independently** at runtime.
 | `ssti-notifications` | SSTI → RCE | Expert | backend |
 | `insecure-deser-cart` | Insecure Deserialization | Expert | backend |
 | `logic-coupon-race` | Race Conditions / TOCTOU | Research | backend |
+| `path-traversal-invoice` | Path Traversal | Intermediate | backend |
+| `open-redirect-sso` | Open Redirect | Intermediate | backend |
+| `csrf-email-change` | CSRF | Intermediate | backend |
+| `clickjacking-frame` | Clickjacking | Intermediate | backend |
+| `otp-bruteforce` | Broken Authentication | Advanced | backend |
+| `jwt-weak-secret` | JWT weak-secret cracking | Advanced | backend |
+| `api-version-bypass` | Broken Access Control | Advanced | backend |
+| `ssrf-filter-bypass` | SSRF blocklist bypass | Advanced | backend |
+| `weak-reset-token` | Predictable reset token | Advanced | backend |
+| `price-manipulation-checkout` | Business Logic | Expert | backend |
+| `graphql-mutation-authz` | GraphQL mutation authz | Expert | backend |
+| `blind-sqli-extraction` | Blind SQL Injection | Expert | backend |
 | `http-request-smuggling-clte` | HTTP Request Smuggling | Research | desync rig |
 | `web-cache-poisoning` | Web Cache Poisoning | Expert | desync rig |
 | `web-cache-deception` | Web Cache Deception | Expert | desync rig |
@@ -67,7 +80,7 @@ practise in the browser and still reproduce everything with curl/Burp.
               └───────────┬────────────┘
                           │
               ┌───────────┴────────────┐
-              │  backend (FastAPI)     │  control plane + 16 in-process labs
+              │  backend (FastAPI)     │  control plane + 27 in-process labs
               │  /ui storefront + labs │
               └───────┬──────────┬─────┘
                       │          │
