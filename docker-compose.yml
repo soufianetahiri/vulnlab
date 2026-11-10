@@ -95,7 +95,11 @@ services:
       - "127.0.0.1:${VULNLAB_PORT:-8080}:80"   # the single entrypoint (loopback-only by design)
     depends_on:
       backend: {condition: service_healthy}
-    networks: [labnet, artex]
+    networks:
+      labnet:
+      artex:
+        aliases:
+          - nimbusmart
     restart: unless-stopped
 
 networks:
