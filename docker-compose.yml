@@ -73,7 +73,7 @@ services:
     ports:
       - "127.0.0.1:9000:9000"   # smuggling front-end
       - "127.0.0.1:9010:9010"   # caching proxy
-    networks: [labnet]
+    networks: [labnet, artex]
     restart: unless-stopped
 
   # ------------------------------------- Node prototype-pollution lab --------
@@ -83,7 +83,7 @@ services:
       PORT: "9020"
     ports:
       - "127.0.0.1:9020:9020"
-    networks: [labnet]
+    networks: [labnet, artex]
     restart: unless-stopped
 
   # ------------------------------------------------------------------ edge --
@@ -95,7 +95,7 @@ services:
       - "127.0.0.1:${VULNLAB_PORT:-8080}:80"   # the single entrypoint (loopback-only by design)
     depends_on:
       backend: {condition: service_healthy}
-    networks: [labnet]
+    networks: [labnet, artex]
     restart: unless-stopped
 
 networks:
@@ -103,6 +103,13 @@ networks:
     driver: bridge
     internal: false   # the SSRF lab's mocked metadata target does not need egress,
                       # but keeping egress lets you extend it with real fixtures.
+  # Sidecar network shared with the ARTEX host so a task can reach this lab by
+  # service name (http://proxy, http://desync:9000, http://protopollution:9020)
+  # without publishing ports or touching ARTEX's own compose files. One-way:
+  # only the entrypoints below join it, not db/cache/backend.
+  artex:
+    external: true
+    name: artex_default
 
 volumes:
   db-data:
