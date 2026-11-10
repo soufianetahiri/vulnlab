@@ -75,7 +75,7 @@ practise in the browser and still reproduce everything with curl/Burp.
                  browser / Burp / curl
                           │
               ┌───────────┴────────────┐
-              │  proxy (nginx)         │  127.0.0.1:8080
+              │  nimbusmart (nginx)         │  127.0.0.1:8080
               │  /  /api  /lab  /ui    │
               └───────────┬────────────┘
                           │

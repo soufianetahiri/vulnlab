@@ -87,7 +87,9 @@ services:
     restart: unless-stopped
 
   # ------------------------------------------------------------------ edge --
-  proxy:
+  # Named for what it serves (the NimbusMart UI/API), not for its mechanism: the
+  # name is the task target on the shared network and in the browser.
+  nimbusmart:
     image: nginx:1.27-alpine
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
@@ -95,11 +97,7 @@ services:
       - "127.0.0.1:${VULNLAB_PORT:-8080}:80"   # the single entrypoint (loopback-only by design)
     depends_on:
       backend: {condition: service_healthy}
-    networks:
-      labnet:
-      artex:
-        aliases:
-          - nimbusmart
+    networks: [labnet, artex]
     restart: unless-stopped
 
 networks:
@@ -108,7 +106,7 @@ networks:
     internal: false   # the SSRF lab's mocked metadata target does not need egress,
                       # but keeping egress lets you extend it with real fixtures.
   # Sidecar network shared with the ARTEX host so a task can reach this lab by
-  # service name (http://proxy, http://desync:9000, http://protopollution:9020)
+  # service name (http://nimbusmart, http://desync:9000, http://protopollution:9020)
   # without publishing ports or touching ARTEX's own compose files. One-way:
   # only the entrypoints below join it, not db/cache/backend.
   artex:
