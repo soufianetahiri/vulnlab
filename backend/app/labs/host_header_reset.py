@@ -17,8 +17,10 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
-_CANONICAL = {"127.0.0.1:8080", "localhost:8080", "nimbusmart.test",
-              "127.0.0.1:8000", "localhost:8000", "testserver"}
+def _is_canonical(host: str) -> bool:
+    """True for the legitimate storefront host, on any configured port."""
+    hostname = (host or "").split(":", 1)[0].lower()
+    return hostname in {"127.0.0.1", "localhost", "nimbusmart.test", "testserver"}
 
 
 class HostHeaderResetLab(Lab):
@@ -70,7 +72,7 @@ class HostHeaderResetLab(Lab):
             token = secrets.token_urlsafe(16)
             # --- VULNERABLE: trust the Host header for the link base --------
             reset_link = f"https://{host}/reset-password?token={token}&u={username}"
-            if host and host not in _CANONICAL:
+            if host and not _is_canonical(host):
                 self.mark_solved()
             return JSONResponse(content={
                 "message": f"Reset link generated for {username}",

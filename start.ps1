@@ -46,6 +46,13 @@ if (-not (Test-Path -LiteralPath '.env')) {
     Write-Ok 'Created .env from .env.example'
 }
 
+# Allow the host port to be overridden (e.g. when 8080 is already in use).
+$port = 8080
+$portLine = Select-String -LiteralPath '.env' -Pattern '^\s*VULNLAB_PORT\s*=\s*(\d+)' |
+    Select-Object -Last 1
+if ($portLine) { $port = [int]$portLine.Matches[0].Groups[1].Value }
+$baseUrl = "http://127.0.0.1:$port"
+
 Write-Step 'Building and starting the stack'
 $upArgs = @('compose', 'up', '-d')
 if (-not $NoBuild) { $upArgs += '--build' }
@@ -57,8 +64,8 @@ $ErrorActionPreference = $previous
 $upOutput | ForEach-Object { Write-Host $_ }
 if ($upCode -ne 0) { throw 'docker compose up failed (see output above).' }
 
-Write-Step 'Waiting for http://127.0.0.1:8080/healthz'
-$healthUrl = 'http://127.0.0.1:8080/healthz'
+Write-Step "Waiting for $baseUrl/healthz"
+$healthUrl = "$baseUrl/healthz"
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 $ready = $false
 while ((Get-Date) -lt $deadline) {
@@ -81,10 +88,10 @@ Write-Ok 'VULNLAB is up.'
 Write-Host ''
 Write-Host '  Entry points' -ForegroundColor White
 Write-Host '  ---------------------------------------------------------------'
-Write-Host '  Dashboard       http://127.0.0.1:8080/ui/'
-Write-Host '  Landing page    http://127.0.0.1:8080/'
-Write-Host '  OpenAPI / docs  http://127.0.0.1:8080/docs'
-Write-Host '  Lab catalogue   http://127.0.0.1:8080/api/labs'
+Write-Host "  Dashboard       $baseUrl/ui/"
+Write-Host "  Landing page    $baseUrl/"
+Write-Host "  OpenAPI / docs  $baseUrl/docs"
+Write-Host "  Lab catalogue   $baseUrl/api/labs"
 Write-Host '  Desync rig      http://127.0.0.1:9000  (smuggling)'
 Write-Host '                  http://127.0.0.1:9010  (cache)'
 Write-Host '  Prototype poll. http://127.0.0.1:9020  (Node)'
@@ -94,6 +101,6 @@ Write-Host '  Verify: .\verify.ps1'
 Write-Host ''
 
 if (-not $NoBrowser) {
-    try { Start-Process 'http://127.0.0.1:8080/ui/' } catch { }
+    try { Start-Process "$baseUrl/ui/" } catch { }
 }
 exit 0

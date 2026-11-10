@@ -35,6 +35,10 @@ fi
 
 [ -f .env ] || { cp .env.example .env; echo "==> created .env from .env.example"; }
 
+PORT=$(grep -E '^[[:space:]]*VULNLAB_PORT[[:space:]]*=' .env 2>/dev/null | tail -n1 | cut -d= -f2 | tr -d '[:space:]' || true)
+PORT=${PORT:-8080}
+BASE="http://127.0.0.1:${PORT}"
+
 echo "==> building and starting the stack"
 if [ "$BUILD" -eq 1 ]; then
   "${DC[@]}" up -d --build
@@ -42,9 +46,9 @@ else
   "${DC[@]}" up -d
 fi
 
-echo "==> waiting for http://127.0.0.1:8080/healthz"
+echo "==> waiting for ${BASE}/healthz"
 for _ in $(seq 1 120); do
-  if curl -fsS --max-time 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1; then
+  if curl -fsS --max-time 3 "${BASE}/healthz" >/dev/null 2>&1; then
     ready=1; break
   fi
   sleep 2
@@ -57,14 +61,14 @@ if [ "${ready:-0}" -ne 1 ]; then
   exit 1
 fi
 
-cat <<'EOF'
+cat <<EOF
 
     VULNLAB is up.
 
-    Dashboard        http://127.0.0.1:8080/ui/
-    Landing page     http://127.0.0.1:8080/
-    OpenAPI / docs   http://127.0.0.1:8080/docs
-    Lab catalogue    http://127.0.0.1:8080/api/labs
+    Dashboard        ${BASE}/ui/
+    Landing page     ${BASE}/
+    OpenAPI / docs   ${BASE}/docs
+    Lab catalogue    ${BASE}/api/labs
     Desync rig       http://127.0.0.1:9000  (smuggling)
                      http://127.0.0.1:9010  (cache)
     Prototype poll.  http://127.0.0.1:9020  (Node)
@@ -75,7 +79,7 @@ cat <<'EOF'
 EOF
 
 if [ "$OPEN_BROWSER" -eq 1 ]; then
-  if command -v xdg-open >/dev/null 2>&1; then xdg-open http://127.0.0.1:8080/ui/ >/dev/null 2>&1 || true
-  elif command -v open >/dev/null 2>&1; then open http://127.0.0.1:8080/ui/ >/dev/null 2>&1 || true
+  if command -v xdg-open >/dev/null 2>&1; then xdg-open "${BASE}/ui/" >/dev/null 2>&1 || true
+  elif command -v open >/dev/null 2>&1; then open "${BASE}/ui/" >/dev/null 2>&1 || true
   fi
 fi

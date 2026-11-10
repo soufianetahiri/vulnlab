@@ -150,6 +150,13 @@ docker compose up --build -d
 The stack is ready when <http://127.0.0.1:8080/healthz> returns `{"ok":true}`.
 Open the storefront at <http://127.0.0.1:8080/> (redirects to `/ui/`).
 
+If port 8080 is already in use on your machine, set a different host port in
+`.env` before starting — everything (scripts and printed URLs) follows it:
+
+```bash
+VULNLAB_PORT=8090
+```
+
 ### Entry points
 
 | what | URL |
@@ -268,9 +275,11 @@ that service's directory.
 
 ## Troubleshooting
 
-**Port already in use** — 8080, 9000, 9010, or 9020 is taken. Change the host
-side of the relevant `ports:` mapping in `docker-compose.yml` (and the URLs in
-`desync_catalog.py` / `protopollution_catalog.py` if you change 9000/9010/9020).
+**Port already in use** - 8080, 9000, 9010, or 9020 is taken. Set
+`VULNLAB_PORT` in `.env` to move the web entrypoint (default 8080). For the
+out-of-band services, change the host side of the relevant `ports:` mapping in
+`docker-compose.yml` (and the URLs in `desync_catalog.py` /
+`protopollution_catalog.py` if you change 9000/9010/9020).
 
 **Backend exits immediately** — check `docker compose logs backend`; the usual
 cause is a missing `I_UNDERSTAND_THIS_IS_VULNERABLE=yes` in `.env`.
