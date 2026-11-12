@@ -18,6 +18,8 @@ from lxml import etree
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{xxe_invoice_import_b5cf1d}"
+
 _SECRET_PATH = "/tmp/xxe_secret"
 _SECRET = "XXE-SECRET-9f21ac: internal invoicing service key"
 
@@ -76,6 +78,8 @@ class XxeInvoiceLab(Lab):
             if _SECRET.split(":")[0] in text:
                 self.mark_solved()
             return {"parsed_text": text}
+
+        self.install_flag_submit(FLAG)
 
     def seed(self, db) -> None:
         if not os.path.exists(_SECRET_PATH):

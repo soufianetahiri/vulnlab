@@ -16,6 +16,8 @@ from fastapi.responses import JSONResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+FLAG = "FLAG{csrf_email_change_fe905d}"
+
 _COOKIE = "nm_csrf_session"
 
 
@@ -114,6 +116,8 @@ class CsrfEmailChangeLab(Lab):
             if not had_token:
                 self.mark_solved()
             return {"username": username, "email": email, "csrf_protected": had_token}
+
+        self.install_flag_submit(FLAG)
 
     def seed(self, db) -> None:
         with db.cursor() as cur:

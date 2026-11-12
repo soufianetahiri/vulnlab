@@ -16,6 +16,8 @@ from fastapi.responses import HTMLResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{clickjacking_frame_0f02f3}"
+
 _PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>NimbusMart account widget</title>
 <style>
@@ -85,6 +87,8 @@ class ClickjackingLab(Lab):
                 self.mark_solved()
             # Deliberately return the page with no framing headers at all.
             return HTMLResponse(content=_PAGE)
+
+        self.install_flag_submit(FLAG)
 
 
 register(ClickjackingLab)

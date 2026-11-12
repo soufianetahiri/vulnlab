@@ -16,6 +16,8 @@ from fastapi.responses import JSONResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+FLAG = "FLAG{sqli_login_bypass_05675a}"
+
 
 class SqliLoginLab(Lab):
     meta = LabMeta(
@@ -102,6 +104,8 @@ class SqliLoginLab(Lab):
                 "role": row["role"],
                 "mfa_secret": row.get("mfa_secret"),
             }
+
+        self.install_flag_submit(FLAG)
 
     def seed(self, db) -> None:
         # Give admin an mfa_secret to make the extraction objective meaningful.

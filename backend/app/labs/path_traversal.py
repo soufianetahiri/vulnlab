@@ -17,6 +17,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{path_traversal_invoice_a0707c}"
+
 _BASE = "/tmp/invoices"
 _SECRET_PATH = "/tmp/traversal_secret"
 _SECRET = "PATH-TRAVERSAL-SECRET-4b1d: partner contract key"
@@ -80,6 +82,8 @@ class PathTraversalLab(Lab):
             if _SECRET in content:
                 self.mark_solved()
             return {"file": file, "resolved_path": path, "content": content}
+
+        self.install_flag_submit(FLAG)
 
     def seed(self, db) -> None:
         os.makedirs(_BASE, exist_ok=True)

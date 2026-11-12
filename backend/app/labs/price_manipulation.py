@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+
 _FLAG = "FLAG{client_side_price_is_not_a_price}"
 
 
@@ -108,6 +109,8 @@ class PriceManipulationLab(Lab):
                 "underpaid": underpaid,
                 "flag": _FLAG if underpaid else None,
             }
+
+        self.install_flag_submit(_FLAG)
 
 
 register(PriceManipulationLab)

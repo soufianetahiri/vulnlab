@@ -16,6 +16,8 @@ from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.auth import current_identity
 from ..core.db import get_cursor
 
+FLAG = "FLAG{idor_orders_7542d5}"
+
 
 class IdorOrdersLab(Lab):
     meta = LabMeta(
@@ -85,6 +87,8 @@ class IdorOrdersLab(Lab):
             if row["tenant_id"] != ident.get("tenant"):
                 self.mark_solved()
             return row
+
+        self.install_flag_submit(FLAG)
 
     def seed(self, db) -> None:
         with db.cursor() as cur:

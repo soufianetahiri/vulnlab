@@ -16,6 +16,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{cmdi_report_export_03a22b}"
+
 
 class CmdiExportLab(Lab):
     meta = LabMeta(
@@ -75,6 +77,8 @@ class CmdiExportLab(Lab):
             if "uid=" in out:  # output of `id` injected by the learner
                 self.mark_solved()
             return {"stdout": out, "returncode": proc.returncode}
+
+        self.install_flag_submit(FLAG)
 
 
 register(CmdiExportLab)

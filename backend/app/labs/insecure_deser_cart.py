@@ -21,6 +21,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{insecure_deser_cart_9f23c2}"
+
 # The lab's proof-of-RCE sentinel. A successful exploit runs code during
 # unpickling that writes this file; the endpoint then confirms execution.
 _PWN_PATH = "/tmp/deser_pwned"
@@ -103,6 +105,8 @@ class InsecureDeserCartLab(Lab):
                 self.mark_solved()
 
             return {"loaded_type": type(obj).__name__, "rce_detected": pwned}
+
+        self.install_flag_submit(FLAG)
 
     def teardown(self, db) -> None:
         if os.path.exists(_PWN_PATH):

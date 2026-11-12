@@ -17,6 +17,8 @@ from graphql import build_schema, graphql_sync
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+FLAG = "FLAG{graphql_mutation_authz_d96519}"
+
 _SDL = """
 type User {
   id: Int!
@@ -112,6 +114,8 @@ class GraphqlMutationAuthzLab(Lab):
             if result.data is not None:
                 out["data"] = result.data
             return JSONResponse(content=out)
+
+        self.install_flag_submit(FLAG)
 
     def teardown(self, db) -> None:
         with db.cursor() as cur:

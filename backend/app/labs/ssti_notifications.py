@@ -19,6 +19,7 @@ from jinja2 import Environment
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+
 _FLAG_PATH = "/tmp/ssti_flag"
 _FLAG = "FLAG{ssti_to_rce_via_jinja_globals}"
 
@@ -81,6 +82,8 @@ class SstiNotificationsLab(Lab):
             if _FLAG in rendered:
                 self.mark_solved()
             return {"rendered": rendered}
+
+        self.install_flag_submit(_FLAG)
 
     def seed(self, db) -> None:
         if not os.path.exists(_FLAG_PATH):

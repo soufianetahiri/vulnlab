@@ -15,6 +15,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{cors_origin_reflection_080269}"
+
 _TRUSTED = {"https://nimbusmart.test", "http://127.0.0.1:8080", "http://localhost:8080"}
 
 
@@ -77,6 +79,8 @@ class CorsMisconfigLab(Lab):
                 if origin not in _TRUSTED:
                     self.mark_solved()
             return JSONResponse(content=data, headers=headers)
+
+        self.install_flag_submit(FLAG)
 
 
 register(CorsMisconfigLab)

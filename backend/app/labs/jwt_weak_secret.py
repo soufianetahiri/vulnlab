@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.config import settings
 
+
 _FLAG = "FLAG{weak_jwt_secret_cracked}"
 
 
@@ -94,6 +95,8 @@ class JwtWeakSecretLab(Lab):
                 self.mark_solved()
                 return {"ok": True, "flag": _FLAG, "claims": claims}
             return JSONResponse(status_code=403, content={"error": "not admin", "claims": claims})
+
+        self.install_flag_submit(_FLAG)
 
 
 register(JwtWeakSecretLab)

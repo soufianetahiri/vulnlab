@@ -23,6 +23,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{nosqli_login_d2119c}"
+
 # In-memory "collection" standing in for a users document store.
 _USERS = [
     {"username": "admin", "password": "S3cur3-Admin!", "role": "admin"},
@@ -121,6 +123,8 @@ class NoSqliLoginLab(Lab):
                 self.mark_solved()
             return {"authenticated": True, "authenticated_as": doc["username"],
                     "role": doc["role"]}
+
+        self.install_flag_submit(FLAG)
 
 
 register(NoSqliLoginLab)

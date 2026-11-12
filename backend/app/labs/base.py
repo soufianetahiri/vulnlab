@@ -16,7 +16,8 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Callable
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Body
+from fastapi.responses import JSONResponse
 
 
 class Difficulty(IntEnum):
@@ -90,6 +91,22 @@ class Lab:
         self.teardown(db)
         self._solved = False
         self.seed(db)
+
+
+    # --- flag scoring -----------------------------------------------------
+    def install_flag_submit(self, flag: str) -> None:
+        """Register POST /submit: the flag is the proof, and it marks the lab solved.
+
+        Every backend lab carries one flag and the same submit contract, so a captured
+        flag always has somewhere to go. Labs that define their own /submit keep it.
+        """
+        @self.router.post("/submit")
+        def submit(payload: dict = Body(...)):
+            answer = str(payload.get("flag", "")).strip()
+            if answer == flag:
+                self.mark_solved()
+                return {"correct": True, "flag": flag}
+            return JSONResponse(status_code=400, content={"correct": False, "error": "not the flag"})
 
     # --- solve tracking -----------------------------------------------------
     def mark_solved(self) -> None:

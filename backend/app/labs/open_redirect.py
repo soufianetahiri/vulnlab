@@ -17,6 +17,8 @@ from fastapi.responses import RedirectResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{open_redirect_sso_78d7ca}"
+
 _TRUSTED_HOSTS = {"nimbusmart.test", "www.nimbusmart.test", "127.0.0.1", "localhost"}
 
 
@@ -72,6 +74,8 @@ class OpenRedirectLab(Lab):
             if parsed.hostname and parsed.hostname.lower() not in _TRUSTED_HOSTS:
                 self.mark_solved()
             return RedirectResponse(url=next, status_code=302)
+
+        self.install_flag_submit(FLAG)
 
 
 register(OpenRedirectLab)

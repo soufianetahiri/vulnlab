@@ -19,6 +19,8 @@ from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.auth import current_identity
 from ..core.db import get_cursor
 
+FLAG = "FLAG{logic_coupon_race_afa74c}"
+
 
 class CouponRaceLab(Lab):
     meta = LabMeta(
@@ -107,6 +109,8 @@ class CouponRaceLab(Lab):
                 self.mark_solved()
             return {"redeemed": True, "redemption_count": total,
                     "limit": coupon["per_user_limit"]}
+
+        self.install_flag_submit(FLAG)
 
     def teardown(self, db) -> None:
         with db.cursor() as cur:

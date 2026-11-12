@@ -17,6 +17,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{host_header_reset_d6370e}"
+
 def _is_canonical(host: str) -> bool:
     """True for the legitimate storefront host, on any configured port."""
     hostname = (host or "").split(":", 1)[0].lower()
@@ -78,6 +80,8 @@ class HostHeaderResetLab(Lab):
                 "message": f"Reset link generated for {username}",
                 "reset_link": reset_link,
             })
+
+        self.install_flag_submit(FLAG)
 
 
 register(HostHeaderResetLab)

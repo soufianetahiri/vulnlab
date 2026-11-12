@@ -17,6 +17,8 @@ from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.auth import current_identity
 from ..core.db import get_cursor
 
+FLAG = "FLAG{mass_assignment_profile_4af979}"
+
 # The real columns on users; the handler "trusts" any of these from the body.
 # (Restricting to real column names keeps this lab about mass assignment, not
 #  SQL injection - that weakness has its own lab.)
@@ -80,6 +82,8 @@ class MassAssignmentLab(Lab):
             if row and row["role"] == "admin" and ident.get("role") != "admin":
                 self.mark_solved()
             return {"updated": row}
+
+        self.install_flag_submit(FLAG)
 
     def teardown(self, db) -> None:
         # restore seeded roles so the lab resets to pristine

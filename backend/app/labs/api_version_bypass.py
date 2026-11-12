@@ -17,6 +17,8 @@ from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.auth import current_identity
 from ..core.db import get_cursor
 
+FLAG = "FLAG{api_version_bypass_ba0b10}"
+
 
 class ApiVersionBypassLab(Lab):
     meta = LabMeta(
@@ -82,6 +84,8 @@ class ApiVersionBypassLab(Lab):
             # --- VULNERABLE: deprecated route, no authentication/authorization --
             self.mark_solved()
             return {"version": "v2 (deprecated)", "users": self._users()}
+
+        self.install_flag_submit(FLAG)
 
 
 register(ApiVersionBypassLab)

@@ -17,6 +17,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{ssrf_webhook_c77ff9}"
+
 
 class SsrfWebhookLab(Lab):
     meta = LabMeta(
@@ -88,6 +90,8 @@ class SsrfWebhookLab(Lab):
             if self.MARKER.split("\n")[0] in body:
                 self.mark_solved()
             return {"status": status, "body": body}
+
+        self.install_flag_submit(FLAG)
 
 
 register(SsrfWebhookLab)

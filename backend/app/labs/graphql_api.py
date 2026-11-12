@@ -18,6 +18,8 @@ from graphql import build_schema, graphql_sync
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+FLAG = "FLAG{graphql_api_45e322}"
+
 _SDL = """
 type User {
   id: Int!
@@ -113,6 +115,8 @@ class GraphqlApiLab(Lab):
             if "__schema" in query and out.get("data"):
                 self.mark_solved()
             return JSONResponse(content=out)
+
+        self.install_flag_submit(FLAG)
 
 
 register(GraphqlApiLab)

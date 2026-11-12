@@ -19,6 +19,8 @@ from fastapi.responses import HTMLResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+FLAG = "FLAG{stored_xss_reviews_deca32}"
+
 
 class StoredXssLab(Lab):
     meta = LabMeta(
@@ -113,6 +115,8 @@ class StoredXssLab(Lab):
             if any(self._SINK.search(r["body"] or "") for r in rows):
                 self.mark_solved()
             return f"<!doctype html><html><body><h1>Reviews</h1><ul>{items}</ul></body></html>"
+
+        self.install_flag_submit(FLAG)
 
     def teardown(self, db) -> None:
         with db.cursor() as cur:

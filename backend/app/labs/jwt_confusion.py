@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
 
+
 def _b64url_decode(seg: str) -> bytes:
     pad = "=" * (-len(seg) % 4)
     return base64.urlsafe_b64decode(seg + pad)
@@ -95,6 +96,8 @@ class JwtConfusionLab(Lab):
                     self.mark_solved()
                 return {"ok": True, "flag": self.FLAG, "payload": payload}
             return JSONResponse(status_code=403, content={"error": "not admin"})
+
+        self.install_flag_submit(self.FLAG)
 
 
 register(JwtConfusionLab)

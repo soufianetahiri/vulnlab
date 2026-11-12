@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
+
 _FLAG = "FLAG{predictable_reset_token_is_account_takeover}"
 _ADMIN_PASSWORD = "S3cur3-Admin!"
 
@@ -121,6 +122,8 @@ class WeakResetTokenLab(Lab):
                 self.mark_solved()
                 return {"reset": True, "username": username, "flag": _FLAG}
             return {"reset": True, "username": username}
+
+        self.install_flag_submit(_FLAG)
 
     def teardown(self, db) -> None:
         hashed = bcrypt.hashpw(_ADMIN_PASSWORD.encode(), bcrypt.gensalt(rounds=10)).decode()

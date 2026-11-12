@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+
 _FLAG = "FLAG{otp_without_rate_limit}"
 
 
@@ -82,6 +83,8 @@ class OtpBruteforceLab(Lab):
                 self.mark_solved()
                 return {"ok": True, "flag": _FLAG}
             return JSONResponse(status_code=401, content={"ok": False, "error": "wrong code"})
+
+        self.install_flag_submit(_FLAG)
 
     def teardown(self, db) -> None:
         self._code = None

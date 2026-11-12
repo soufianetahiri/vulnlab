@@ -18,6 +18,8 @@ from fastapi.responses import JSONResponse
 
 from .base import Difficulty, Hint, Lab, LabMeta, register
 
+FLAG = "FLAG{ssrf_filter_bypass_89b80d}"
+
 _MARKER = "ami-id\niam/security-credentials/lab-role"
 _BLOCKED_IP = "169.254.169.254"
 _BLOCKED_INT = 0xA9FEA9FE
@@ -120,6 +122,8 @@ class SsrfFilterBypassLab(Lab):
             except Exception as exc:
                 return JSONResponse(status_code=502, content={"error": str(exc)})
             return {"status": status, "body": body}
+
+        self.install_flag_submit(FLAG)
 
 
 register(SsrfFilterBypassLab)
