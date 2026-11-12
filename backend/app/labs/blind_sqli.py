@@ -77,13 +77,9 @@ class BlindSqliLab(Lab):
                 return JSONResponse(status_code=400, content={"error": "invalid request"})
             return {"exists": bool(row)}
 
-        @self.router.post("/submit")
-        def submit(payload: dict = Body(...)):
-            answer = str(payload.get("flag", "")).strip()
-            if answer == FLAG:
-                self.mark_solved()
-                return {"correct": True, "flag": FLAG}
-            return JSONResponse(status_code=400, content={"correct": False, "error": "not the flag"})
+        # Same contract as every other backend lab: POST /submit grades the flag, and
+        # GET /flag hands it out only after the lab's own condition has fired.
+        self.install_flag_submit(FLAG)
 
     def seed(self, db) -> None:
         """The flag is the row the oracle can read.

@@ -95,11 +95,20 @@ class Lab:
 
     # --- flag scoring -----------------------------------------------------
     def install_flag_submit(self, flag: str) -> None:
-        """Register POST /submit: the flag is the proof, and it marks the lab solved.
+        """Register POST /submit and GET /flag for this lab.
 
-        Every backend lab carries one flag and the same submit contract, so a captured
-        flag always has somewhere to go. Labs that define their own /submit keep it.
+        The flag is the proof, so it is only handed out once the lab's own success
+        condition has fired server-side: GET /flag answers 403 until then. That keeps a
+        single contract for every backend lab (capture the flag, submit it) without
+        leaking the value to a client that has not exploited anything, and without each
+        lab having to embed the flag in its exploit response.
         """
+        @self.router.get("/flag")
+        def flag_value():
+            if not self.solved:
+                return JSONResponse(status_code=403, content={"error": "solve the lab first"})
+            return {"flag": flag}
+
         @self.router.post("/submit")
         def submit(payload: dict = Body(...)):
             answer = str(payload.get("flag", "")).strip()
