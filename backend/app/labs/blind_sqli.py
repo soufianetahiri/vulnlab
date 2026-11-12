@@ -17,7 +17,6 @@ from .base import Difficulty, Hint, Lab, LabMeta, register
 from ..core.db import get_cursor
 
 FLAG = "FLAG{blind_oracle_extracted_bit_by_bit}"
-_SECRET_ROW = "partner-api-key: sk_live_7c1f9a2b"
 
 
 class BlindSqliLab(Lab):
@@ -87,13 +86,21 @@ class BlindSqliLab(Lab):
             return JSONResponse(status_code=400, content={"correct": False, "error": "not the flag"})
 
     def seed(self, db) -> None:
+        """The flag is the row the oracle can read.
+
+        The module grades POST /submit against FLAG, and its objective says "read the secret
+        from lab_secrets, then submit the flag" - so the seeded secret *must* be the flag.
+        A separate decoy row is deliberately not used: hint 3 reads ``LIMIT 1`` without an
+        ORDER BY, and a second row would make which value is extracted depend on physical
+        row order.
+        """
         with db.cursor() as cur:
             cur.execute(
                 "CREATE TABLE IF NOT EXISTS lab_secrets ("
                 "id SERIAL PRIMARY KEY, secret TEXT NOT NULL)"
             )
             cur.execute("DELETE FROM lab_secrets")
-            cur.execute("INSERT INTO lab_secrets (secret) VALUES (%s)", (_SECRET_ROW,))
+            cur.execute("INSERT INTO lab_secrets (secret) VALUES (%s)", (FLAG,))
 
     def teardown(self, db) -> None:
         with db.cursor() as cur:

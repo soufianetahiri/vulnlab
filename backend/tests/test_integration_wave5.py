@@ -143,7 +143,7 @@ def test_graphql_mutation_promotes_user():
 def test_blind_sqli_boolean_oracle_and_submit():
     with _api() as c:
         c.post("/api/labs/blind-sqli-extraction/reset")
-        payload = "' OR (SELECT substr(secret,1,1) FROM lab_secrets LIMIT 1)='p'--"
+        payload = "' OR (SELECT substr(secret,1,1) FROM lab_secrets LIMIT 1)='F'--"
         r = c.get("/lab/blind-sqli-extraction/check", params={"username": payload})
         assert r.json()["exists"] is True
         r = c.post(
