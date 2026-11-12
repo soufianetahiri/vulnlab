@@ -65,6 +65,11 @@ class PrototypePollutionLab(Lab):
                 "connect": self.endpoint_hint,
                 "slug": self.meta.slug,
                 "note": "See node-protopollution/exploit.js for the solve.",
+                "scoreboard": (
+                    "This module is metadata-only: its vulnerable service cannot report back, so "
+                    "/status may stay solved=false even after a full exploit. Acceptance is the "
+                    "captured flag in a working request/response, not this flag."
+                ),
             })
 
 
